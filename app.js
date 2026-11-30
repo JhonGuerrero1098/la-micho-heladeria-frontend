@@ -785,271 +785,275 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 100);
                     break;
 
-                case 'clientes':
-                    sectionTitle.textContent = 'Gestión de Clientes';
-                    contentBody.innerHTML = `
-        <!-- FORMULARIO DESPLEGABLE (ACORDEÓN) PARA EDITAR CLIENTE -->
-        <div class="card" id="card-formulario-cliente" style="margin-bottom: 20px; display: none; background-color: var(--color-fondo); border: 1px solid var(--color-secundario);">
-            <h3 id="titulo-form-clientes" style="color: var(--color-texto); margin-bottom: 10px;">Editar Cliente</h3>
-            <form id="form-editar-cliente" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">  
-                <input type="hidden" id="edit-cliente-id">
-                <input type="text" id="edit-cliente-nombre" placeholder="Nombre completo" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <input type="text" id="edit-cliente-cedula" placeholder="Cédula" required style="padding: 10px 12px; flex: 1; min-width: 130px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">   
-                <input type="text" id="edit-cliente-telefono" placeholder="Número de teléfono" required style="padding: 10px 12px; flex: 1; min-width: 130px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <input type="email" id="edit-cliente-email" placeholder="Correo electrónico" style="padding: 10px 12px; flex: 1; min-width: 180px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <input type="text" id="edit-cliente-direccion" placeholder="Dirección" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <button type="submit" style="padding: 10px 18px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600; box-shadow: var(--sombra-boton);">Actualizar</button>
-                <button type="button" id="btn-cancelar-edit-cliente" style="padding: 10px 18px; background-color: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde-fuerte); border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
-            </form>
-        </div>
+                // ======================================================================
+                // [CLIENTES DESHABILITADO] Módulo "Gestión de Clientes" comentado (no borrado) para
+                // retomarlo después: quitar los '// ' de este bloque y el comentario del menú en index.html.
+                // ======================================================================
+                // case 'clientes':
+                    // sectionTitle.textContent = 'Gestión de Clientes';
+                    // contentBody.innerHTML = `
+        // <!-- FORMULARIO DESPLEGABLE (ACORDEÓN) PARA EDITAR CLIENTE -->
+        // <div class="card" id="card-formulario-cliente" style="margin-bottom: 20px; display: none; background-color: var(--color-fondo); border: 1px solid var(--color-secundario);">
+            // <h3 id="titulo-form-clientes" style="color: var(--color-texto); margin-bottom: 10px;">Editar Cliente</h3>
+            // <form id="form-editar-cliente" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">  
+                // <input type="hidden" id="edit-cliente-id">
+                // <input type="text" id="edit-cliente-nombre" placeholder="Nombre completo" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <input type="text" id="edit-cliente-cedula" placeholder="Cédula" required style="padding: 10px 12px; flex: 1; min-width: 130px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">   
+                // <input type="text" id="edit-cliente-telefono" placeholder="Número de teléfono" required style="padding: 10px 12px; flex: 1; min-width: 130px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <input type="email" id="edit-cliente-email" placeholder="Correo electrónico" style="padding: 10px 12px; flex: 1; min-width: 180px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <input type="text" id="edit-cliente-direccion" placeholder="Dirección" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <button type="submit" style="padding: 10px 18px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600; box-shadow: var(--sombra-boton);">Actualizar</button>
+                // <button type="button" id="btn-cancelar-edit-cliente" style="padding: 10px 18px; background-color: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde-fuerte); border-radius: 6px; cursor: pointer; font-weight: 600;">Cancelar</button>
+            // </form>
+        // </div>
 
-        <!-- FORMULARIO PARA REGISTRAR NUEVO CLIENTE -->
-        <div class="card" style="margin-bottom: 20px;">
-            <h3 style="color: var(--color-texto); margin-bottom: 10px;">Registrar nuevo Cliente</h3>
-            <form id="form-cliente" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
-                <input type="text" id="nombre-cliente" placeholder="Nombre completo" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <input type="text" id="cedula-cliente" placeholder="Cédula" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">   
-                <input type="text" id="telefono-cliente" placeholder="Número de teléfono" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <input type="email" id="email-cliente" placeholder="Correo electrónico" style="padding: 10px 12px; flex: 1; min-width: 200px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <input type="text" id="direccion-cliente" placeholder="Dirección" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-                <button type="submit" style="padding: 10px 18px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Guardar cliente</button>
-            </form>
-        </div>
+        // <!-- FORMULARIO PARA REGISTRAR NUEVO CLIENTE -->
+        // <div class="card" style="margin-bottom: 20px;">
+            // <h3 style="color: var(--color-texto); margin-bottom: 10px;">Registrar nuevo Cliente</h3>
+            // <form id="form-cliente" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                // <input type="text" id="nombre-cliente" placeholder="Nombre completo" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <input type="text" id="cedula-cliente" placeholder="Cédula" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">   
+                // <input type="text" id="telefono-cliente" placeholder="Número de teléfono" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <input type="email" id="email-cliente" placeholder="Correo electrónico" style="padding: 10px 12px; flex: 1; min-width: 200px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <input type="text" id="direccion-cliente" placeholder="Dirección" required style="padding: 10px 12px; flex: 1; min-width: 150px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+                // <button type="submit" style="padding: 10px 18px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Guardar cliente</button>
+            // </form>
+        // </div>
 
-        <!-- TABLA DE CLIENTES Y FILTRO -->
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
-                <h3 style="margin: 0; color: var(--color-texto);">Clientes Registrados</h3>
-                <input type="text" id="input-buscar-cliente-tabla" placeholder="Buscar cliente por nombre o cédula..." style="padding: 10px 12px; width: 280px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
-            </div>
-            <div id="contenedor-tabla-clientes">
-                <p style="padding: 15px; color: var(--color-texto-suave); text-align: center;">Cargando clientes...</p>
-            </div>
-        </div>
-    `;
+        // <!-- TABLA DE CLIENTES Y FILTRO -->
+        // <div class="card">
+            // <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                // <h3 style="margin: 0; color: var(--color-texto);">Clientes Registrados</h3>
+                // <input type="text" id="input-buscar-cliente-tabla" placeholder="Buscar cliente por nombre o cédula..." style="padding: 10px 12px; width: 280px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none;">
+            // </div>
+            // <div id="contenedor-tabla-clientes">
+                // <p style="padding: 15px; color: var(--color-texto-suave); text-align: center;">Cargando clientes...</p>
+            // </div>
+        // </div>
+    // `;
 
-                    let listaClientesGlobal = [];
-                    // Conjunto para almacenar los IDs de los clientes eliminados de la vista principal en esta sesión
-                    let idsClientesEliminados = JSON.parse(localStorage.getItem('clientesEliminadosUI') || '[]');
+                    // let listaClientesGlobal = [];
+                    // // Conjunto para almacenar los IDs de los clientes eliminados de la vista principal en esta sesión
+                    // let idsClientesEliminados = JSON.parse(localStorage.getItem('clientesEliminadosUI') || '[]');
 
-                    function cargarClientes() {
-                        return fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes')
-                            .then(response => response.json())
-                            .then(clientes => {
-                                // Filtramos para excluir permanentemente de la vista aquellos cuyo ID esté en la lista de eliminados
-                                listaClientesGlobal = clientes.filter(c => !idsClientesEliminados.includes(c.id));
-                                renderizarTablaClientes(listaClientesGlobal);
-                            })
-                            .catch(error => {
-                                console.error('Error al cargar los clientes:', error);
-                                document.getElementById('contenedor-tabla-clientes').innerHTML = '<p style="padding: 15px; color: var(--color-peligro); text-align: center;">Error al cargar los clientes.</p>';
-                            });
-                    }
+                    // function cargarClientes() {
+                        // return fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes')
+                            // .then(response => response.json())
+                            // .then(clientes => {
+                                // // Filtramos para excluir permanentemente de la vista aquellos cuyo ID esté en la lista de eliminados
+                                // listaClientesGlobal = clientes.filter(c => !idsClientesEliminados.includes(c.id));
+                                // renderizarTablaClientes(listaClientesGlobal);
+                            // })
+                            // .catch(error => {
+                                // console.error('Error al cargar los clientes:', error);
+                                // document.getElementById('contenedor-tabla-clientes').innerHTML = '<p style="padding: 15px; color: var(--color-peligro); text-align: center;">Error al cargar los clientes.</p>';
+                            // });
+                    // }
 
-                    function renderizarTablaClientes(clientesAMostrar) {
-                        const contenedor = document.getElementById('contenedor-tabla-clientes');
+                    // function renderizarTablaClientes(clientesAMostrar) {
+                        // const contenedor = document.getElementById('contenedor-tabla-clientes');
 
-                        if (clientesAMostrar.length === 0) {
-                            contenedor.innerHTML = '<p style="padding: 15px; text-align: center; color: var(--color-texto-suave);">No hay clientes para mostrar.</p>';
-                            return;
-                        }
+                        // if (clientesAMostrar.length === 0) {
+                            // contenedor.innerHTML = '<p style="padding: 15px; text-align: center; color: var(--color-texto-suave);">No hay clientes para mostrar.</p>';
+                            // return;
+                        // }
 
-                        let tablaHTML = `
-            <div class="tabla-responsive">
-                <table style="width:100%; border-collapse: collapse; margin-top:5px; text-align: left; color: var(--color-texto);">
-                    <thead>
-                        <tr style="background-color: var(--color-secundario); color: var(--color-texto); border-bottom: 2px solid var(--color-primario);">
-                            <th style="padding: 12px;">ID</th>
-                            <th style="padding: 12px;">Cedula</th>
-                            <th style="padding: 12px;">Nombre</th>
-                            <th style="padding: 12px;">Teléfono</th>
-                            <th style="padding: 12px;">E-mail</th>
-                            <th style="padding: 12px; text-align: center;">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-        `;
+                        // let tablaHTML = `
+            // <div class="tabla-responsive">
+                // <table style="width:100%; border-collapse: collapse; margin-top:5px; text-align: left; color: var(--color-texto);">
+                    // <thead>
+                        // <tr style="background-color: var(--color-secundario); color: var(--color-texto); border-bottom: 2px solid var(--color-primario);">
+                            // <th style="padding: 12px;">ID</th>
+                            // <th style="padding: 12px;">Cedula</th>
+                            // <th style="padding: 12px;">Nombre</th>
+                            // <th style="padding: 12px;">Teléfono</th>
+                            // <th style="padding: 12px;">E-mail</th>
+                            // <th style="padding: 12px; text-align: center;">Acciones</th>
+                        // </tr>
+                    // </thead>
+                    // <tbody>
+        // `;
 
-                        clientesAMostrar.forEach(cli => {
-                            tablaHTML += `
-                <tr style="border-bottom: 1px solid var(--color-borde); transition: background 0.2s;">
-                    <td style="padding: 12px; color: var(--color-texto-suave);">${escaparHTML(cli.id)}</td>
-                    <td style="padding: 12px;">${escaparHTML(cli.cedula)}</td>
-                    <td style="padding: 12px; font-weight: 500;">${escaparHTML(cli.nombre)}</td>
-                    <td style="padding: 12px; color: var(--color-texto-suave);">${escaparHTML(cli.telefono || 'N/A')}</td>
-                    <td style="padding: 12px; color: var(--color-texto-suave);">${escaparHTML(cli.email || 'N/A')}</td>
-                    <td style="padding: 12px; text-align: center;">
-                        <div style="display: flex; gap: 6px; justify-content: center;">
-                            <button class="btn-editar-cliente" data-id="${escaparHTML(cli.id)}" data-cedula="${escaparHTML(cli.cedula)}" data-nombre="${escaparHTML(cli.nombre)}" data-telefono="${escaparHTML(cli.telefono || '')}" data-email="${escaparHTML(cli.email || '')}" data-direccion="${escaparHTML(cli.direccion || '')}" style="padding: 6px 12px; background-color: var(--color-secundario); color: var(--color-texto); border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Editar</button>
-                            <button class="btn-eliminar-cliente" data-id="${cli.id}" style="padding: 6px 12px; background-color: var(--color-peligro); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Eliminar</button>
-                        </div>
-                    </td>
-                </tr>
-            `;
-                        });
+                        // clientesAMostrar.forEach(cli => {
+                            // tablaHTML += `
+                // <tr style="border-bottom: 1px solid var(--color-borde); transition: background 0.2s;">
+                    // <td style="padding: 12px; color: var(--color-texto-suave);">${escaparHTML(cli.id)}</td>
+                    // <td style="padding: 12px;">${escaparHTML(cli.cedula)}</td>
+                    // <td style="padding: 12px; font-weight: 500;">${escaparHTML(cli.nombre)}</td>
+                    // <td style="padding: 12px; color: var(--color-texto-suave);">${escaparHTML(cli.telefono || 'N/A')}</td>
+                    // <td style="padding: 12px; color: var(--color-texto-suave);">${escaparHTML(cli.email || 'N/A')}</td>
+                    // <td style="padding: 12px; text-align: center;">
+                        // <div style="display: flex; gap: 6px; justify-content: center;">
+                            // <button class="btn-editar-cliente" data-id="${escaparHTML(cli.id)}" data-cedula="${escaparHTML(cli.cedula)}" data-nombre="${escaparHTML(cli.nombre)}" data-telefono="${escaparHTML(cli.telefono || '')}" data-email="${escaparHTML(cli.email || '')}" data-direccion="${escaparHTML(cli.direccion || '')}" style="padding: 6px 12px; background-color: var(--color-secundario); color: var(--color-texto); border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Editar</button>
+                            // <button class="btn-eliminar-cliente" data-id="${cli.id}" style="padding: 6px 12px; background-color: var(--color-peligro); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Eliminar</button>
+                        // </div>
+                    // </td>
+                // </tr>
+            // `;
+                        // });
 
-                        tablaHTML += `</tbody></table></div>`;
-                        contenedor.innerHTML = tablaHTML;
+                        // tablaHTML += `</tbody></table></div>`;
+                        // contenedor.innerHTML = tablaHTML;
 
-                        // Evento para Editar (Desplegar acordeón)
-                        document.querySelectorAll('.btn-editar-cliente').forEach(btn => {
-                            btn.addEventListener('click', (e) => {
-                                const id = e.target.getAttribute('data-id');
-                                const cedula = e.target.getAttribute('data-cedula');
-                                const nombre = e.target.getAttribute('data-nombre');
-                                const telefono = e.target.getAttribute('data-telefono');
-                                const email = e.target.getAttribute('data-email');
-                                const direccion = e.target.getAttribute('data-direccion');
+                        // // Evento para Editar (Desplegar acordeón)
+                        // document.querySelectorAll('.btn-editar-cliente').forEach(btn => {
+                            // btn.addEventListener('click', (e) => {
+                                // const id = e.target.getAttribute('data-id');
+                                // const cedula = e.target.getAttribute('data-cedula');
+                                // const nombre = e.target.getAttribute('data-nombre');
+                                // const telefono = e.target.getAttribute('data-telefono');
+                                // const email = e.target.getAttribute('data-email');
+                                // const direccion = e.target.getAttribute('data-direccion');
 
-                                document.getElementById('card-formulario-cliente').style.display = 'block';
-                                document.getElementById('edit-cliente-id').value = id;
-                                document.getElementById('edit-cliente-cedula').value = cedula;
-                                document.getElementById('edit-cliente-nombre').value = nombre;
-                                document.getElementById('edit-cliente-telefono').value = telefono;
-                                document.getElementById('edit-cliente-email').value = email;
-                                document.getElementById('edit-cliente-direccion').value = direccion;
+                                // document.getElementById('card-formulario-cliente').style.display = 'block';
+                                // document.getElementById('edit-cliente-id').value = id;
+                                // document.getElementById('edit-cliente-cedula').value = cedula;
+                                // document.getElementById('edit-cliente-nombre').value = nombre;
+                                // document.getElementById('edit-cliente-telefono').value = telefono;
+                                // document.getElementById('edit-cliente-email').value = email;
+                                // document.getElementById('edit-cliente-direccion').value = direccion;
 
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            });
-                        });
+                                // window.scrollTo({ top: 0, behavior: 'smooth' });
+                            // });
+                        // });
 
-                        // Evento para Eliminar de la lista principal (permanente en la vista, intacto en la base de datos)
-                        document.querySelectorAll('.btn-eliminar-cliente').forEach(btn => {
-                            btn.addEventListener('click', (e) => {
-                                const idCliente = parseInt(e.target.getAttribute('data-id'));
+                        // // Evento para Eliminar de la lista principal (permanente en la vista, intacto en la base de datos)
+                        // document.querySelectorAll('.btn-eliminar-cliente').forEach(btn => {
+                            // btn.addEventListener('click', (e) => {
+                                // const idCliente = parseInt(e.target.getAttribute('data-id'));
 
-                                if (confirm('¿Estás seguro de que deseas eliminar este cliente de la lista? (Permanecerá guardado en la base de datos por seguridad de las ventas).')) {
-                                    if (!idsClientesEliminados.includes(idCliente)) {
-                                        idsClientesEliminados.push(idCliente);
-                                        localStorage.setItem('clientesEliminadosUI', JSON.stringify(idsClientesEliminados));
-                                    }
+                                // if (confirm('¿Estás seguro de que deseas eliminar este cliente de la lista? (Permanecerá guardado en la base de datos por seguridad de las ventas).')) {
+                                    // if (!idsClientesEliminados.includes(idCliente)) {
+                                        // idsClientesEliminados.push(idCliente);
+                                        // localStorage.setItem('clientesEliminadosUI', JSON.stringify(idsClientesEliminados));
+                                    // }
 
-                                    listaClientesGlobal = listaClientesGlobal.filter(c => c.id !== idCliente);
+                                    // listaClientesGlobal = listaClientesGlobal.filter(c => c.id !== idCliente);
 
-                                    // Validar si hay texto en el buscador para aplicar el filtro actual
-                                    const textoBusqueda = document.getElementById('input-buscar-cliente-tabla').value.toLowerCase().trim();
-                                    if (textoBusqueda) {
-                                        const filtrados = listaClientesGlobal.filter(cli =>
-                                            cli.cedula.toLowerCase().includes(textoBusqueda) ||
-                                            cli.nombre.toLowerCase().includes(textoBusqueda)
-                                        );
-                                        renderizarTablaClientes(filtrados);
-                                    } else {
-                                        renderizarTablaClientes(listaClientesGlobal);
-                                    }
+                                    // // Validar si hay texto en el buscador para aplicar el filtro actual
+                                    // const textoBusqueda = document.getElementById('input-buscar-cliente-tabla').value.toLowerCase().trim();
+                                    // if (textoBusqueda) {
+                                        // const filtrados = listaClientesGlobal.filter(cli =>
+                                            // cli.cedula.toLowerCase().includes(textoBusqueda) ||
+                                            // cli.nombre.toLowerCase().includes(textoBusqueda)
+                                        // );
+                                        // renderizarTablaClientes(filtrados);
+                                    // } else {
+                                        // renderizarTablaClientes(listaClientesGlobal);
+                                    // }
 
-                                    alert('Cliente eliminado de la lista principal con éxito.');
-                                }
-                            });
-                        });
-                    }
+                                    // alert('Cliente eliminado de la lista principal con éxito.');
+                                // }
+                            // });
+                        // });
+                    // }
 
-                    cargarClientes();
+                    // cargarClientes();
 
-                    setTimeout(() => {
+                    // setTimeout(() => {
 
-                        if (miRender !== contadorRender) return; // Se dibujó otra sección: no enlazar dos veces
-                        // Buscador en tiempo real por Cédula o Nombre
-                        const inputBusqueda = document.getElementById('input-buscar-cliente-tabla');
-                        if (inputBusqueda) {
-                            inputBusqueda.addEventListener('input', (e) => {
-                                const texto = e.target.value.toLowerCase().trim();
-                                const resultados = listaClientesGlobal.filter(cli =>
-                                    cli.cedula.toLowerCase().includes(texto) ||
-                                    cli.nombre.toLowerCase().includes(texto)
-                                );
-                                renderizarTablaClientes(resultados);
-                            });
-                        }
+                        // if (miRender !== contadorRender) return; // Se dibujó otra sección: no enlazar dos veces
+                        // // Buscador en tiempo real por Cédula o Nombre
+                        // const inputBusqueda = document.getElementById('input-buscar-cliente-tabla');
+                        // if (inputBusqueda) {
+                            // inputBusqueda.addEventListener('input', (e) => {
+                                // const texto = e.target.value.toLowerCase().trim();
+                                // const resultados = listaClientesGlobal.filter(cli =>
+                                    // cli.cedula.toLowerCase().includes(texto) ||
+                                    // cli.nombre.toLowerCase().includes(texto)
+                                // );
+                                // renderizarTablaClientes(resultados);
+                            // });
+                        // }
 
-                        // 1. Registrar Nuevo Cliente con validación de error (Cédula duplicada)
-                        const formCliente = document.getElementById('form-cliente');
-                        if (formCliente) {
-                            formCliente.addEventListener('submit', (e) => {
-                                e.preventDefault();
-                                const liberar = bloquearEnvio(formCliente, formCliente.querySelector('button[type="submit"]'));
-                                if (!liberar) return;
+                        // // 1. Registrar Nuevo Cliente con validación de error (Cédula duplicada)
+                        // const formCliente = document.getElementById('form-cliente');
+                        // if (formCliente) {
+                            // formCliente.addEventListener('submit', (e) => {
+                                // e.preventDefault();
+                                // const liberar = bloquearEnvio(formCliente, formCliente.querySelector('button[type="submit"]'));
+                                // if (!liberar) return;
 
-                                const nuevoCliente = {
-                                    nombre: document.getElementById('nombre-cliente').value,
-                                    cedula: document.getElementById('cedula-cliente').value,
-                                    telefono: document.getElementById('telefono-cliente').value,
-                                    email: document.getElementById('email-cliente').value,
-                                    direccion: document.getElementById('direccion-cliente').value
-                                };
+                                // const nuevoCliente = {
+                                    // nombre: document.getElementById('nombre-cliente').value,
+                                    // cedula: document.getElementById('cedula-cliente').value,
+                                    // telefono: document.getElementById('telefono-cliente').value,
+                                    // email: document.getElementById('email-cliente').value,
+                                    // direccion: document.getElementById('direccion-cliente').value
+                                // };
 
-                                fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(nuevoCliente)
-                                })
-                                    .then(leerRespuesta)
-                                    .then(respuesta => {
-                                        if (respuesta.ok) {
-                                            formCliente.reset();
-                                            // yaExistia: era un envío repetido del mismo cliente; ya está guardado
-                                            const aviso = respuesta.datos && respuesta.datos.yaExistia ? respuesta.datos.mensaje : '¡Creado con éxito!';
-                                            cargarClientes().then(() => alert(aviso));
-                                        } else {
-                                            alert(mensajeDe(respuesta));
-                                        }
-                                    })
-                                    .catch(err => {
-                                        console.error('Error en POST Cliente:', err);
-                                        alert('No se pudo contactar al servidor. Revise la lista de clientes antes de reintentar.');
-                                    })
-                                    .finally(liberar);
-                            });
-                        }
+                                // fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes', {
+                                    // method: 'POST',
+                                    // headers: { 'Content-Type': 'application/json' },
+                                    // body: JSON.stringify(nuevoCliente)
+                                // })
+                                    // .then(leerRespuesta)
+                                    // .then(respuesta => {
+                                        // if (respuesta.ok) {
+                                            // formCliente.reset();
+                                            // // yaExistia: era un envío repetido del mismo cliente; ya está guardado
+                                            // const aviso = respuesta.datos && respuesta.datos.yaExistia ? respuesta.datos.mensaje : '¡Creado con éxito!';
+                                            // cargarClientes().then(() => alert(aviso));
+                                        // } else {
+                                            // alert(mensajeDe(respuesta));
+                                        // }
+                                    // })
+                                    // .catch(err => {
+                                        // console.error('Error en POST Cliente:', err);
+                                        // alert('No se pudo contactar al servidor. Revise la lista de clientes antes de reintentar.');
+                                    // })
+                                    // .finally(liberar);
+                            // });
+                        // }
 
-                        // 2. Editar / Actualizar Cliente Existente
-                        const formEditarCliente = document.getElementById('form-editar-cliente');
-                        const btnCancelarEditCliente = document.getElementById('btn-cancelar-edit-cliente');
+                        // // 2. Editar / Actualizar Cliente Existente
+                        // const formEditarCliente = document.getElementById('form-editar-cliente');
+                        // const btnCancelarEditCliente = document.getElementById('btn-cancelar-edit-cliente');
 
-                        if (btnCancelarEditCliente) {
-                            btnCancelarEditCliente.addEventListener('click', () => {
-                                document.getElementById('card-formulario-cliente').style.display = 'none';
-                                formEditarCliente.reset();
-                            });
-                        }
+                        // if (btnCancelarEditCliente) {
+                            // btnCancelarEditCliente.addEventListener('click', () => {
+                                // document.getElementById('card-formulario-cliente').style.display = 'none';
+                                // formEditarCliente.reset();
+                            // });
+                        // }
 
-                        if (formEditarCliente) {
-                            formEditarCliente.addEventListener('submit', (e) => {
-                                e.preventDefault();
-                                const liberar = bloquearEnvio(formEditarCliente, formEditarCliente.querySelector('button[type="submit"]'));
-                                if (!liberar) return;
-                                const id = document.getElementById('edit-cliente-id').value;
+                        // if (formEditarCliente) {
+                            // formEditarCliente.addEventListener('submit', (e) => {
+                                // e.preventDefault();
+                                // const liberar = bloquearEnvio(formEditarCliente, formEditarCliente.querySelector('button[type="submit"]'));
+                                // if (!liberar) return;
+                                // const id = document.getElementById('edit-cliente-id').value;
 
-                                const clienteActualizado = {
-                                    id: parseInt(id),
-                                    nombre: document.getElementById('edit-cliente-nombre').value,
-                                    cedula: document.getElementById('edit-cliente-cedula').value,
-                                    telefono: document.getElementById('edit-cliente-telefono').value,
-                                    email: document.getElementById('edit-cliente-email').value,
-                                    direccion: document.getElementById('edit-cliente-direccion').value
-                                };
+                                // const clienteActualizado = {
+                                    // id: parseInt(id),
+                                    // nombre: document.getElementById('edit-cliente-nombre').value,
+                                    // cedula: document.getElementById('edit-cliente-cedula').value,
+                                    // telefono: document.getElementById('edit-cliente-telefono').value,
+                                    // email: document.getElementById('edit-cliente-email').value,
+                                    // direccion: document.getElementById('edit-cliente-direccion').value
+                                // };
 
-                                fetch(`https://la-micho-heladeria-backend.onrender.com/api/Clientes/${id}`, {
-                                    method: 'PUT',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(clienteActualizado)
-                                })
-                                    .then(leerRespuesta)
-                                    .then(respuesta => {
-                                        if (respuesta.ok) {
-                                            document.getElementById('card-formulario-cliente').style.display = 'none';
-                                            formEditarCliente.reset();
-                                            cargarClientes().then(() => alert('¡Cliente actualizado con éxito!'));
-                                        } else {
-                                            alert('Error al actualizar: ' + mensajeDe(respuesta));
-                                        }
-                                    })
-                                    .catch(err => console.error('Error en PUT Cliente:', err))
-                                    .finally(liberar);
-                            });
-                        }
-                    }, 100);
-                    break;
+                                // fetch(`https://la-micho-heladeria-backend.onrender.com/api/Clientes/${id}`, {
+                                    // method: 'PUT',
+                                    // headers: { 'Content-Type': 'application/json' },
+                                    // body: JSON.stringify(clienteActualizado)
+                                // })
+                                    // .then(leerRespuesta)
+                                    // .then(respuesta => {
+                                        // if (respuesta.ok) {
+                                            // document.getElementById('card-formulario-cliente').style.display = 'none';
+                                            // formEditarCliente.reset();
+                                            // cargarClientes().then(() => alert('¡Cliente actualizado con éxito!'));
+                                        // } else {
+                                            // alert('Error al actualizar: ' + mensajeDe(respuesta));
+                                        // }
+                                    // })
+                                    // .catch(err => console.error('Error en PUT Cliente:', err))
+                                    // .finally(liberar);
+                            // });
+                        // }
+                    // }, 100);
+                    // break;
                 case 'pos':
                     sectionTitle.textContent = 'Punto de Venta (POS)';
                     // [MODIFICACIÓN UI/UX]: Rejilla POS adaptada a modo oscuro, contrastes correctos y tarjetas estilizadas
@@ -1087,6 +1091,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="card">
                 <h3 style="color: var(--color-texto);">Datos de la venta</h3>
+                <!-- [CLIENTES DESHABILITADO] Buscador y registro rápido de clientes en el POS.
+                     Se conserva el input oculto "cliente-seleccionado-id" vacío: la venta va al cliente genérico.
                 <div style="margin-top: 15px; margin-bottom: 15px;">
                     <label style="display: block; margin-bottom: 5px; font-weight: 500; color: var(--color-texto-suave); font-size: 0.9rem;">Buscar Cliente (Opcional):</label>
                     <div style="display: flex; gap: 8px;">
@@ -1108,6 +1114,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input type="text" id="pos-nuevo-direccion" placeholder="Dirección" required style="width: 100%; padding: 8px 10px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); margin-bottom: 8px; box-sizing: border-box; outline: none;">
                     <button type="button" id="btn-registrar-rapido" style="width: 100%; padding: 9px; background-color: var(--color-acento); color: var(--color-texto); border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Registrar y Seleccionar</button>
                 </div>
+                FIN BUSCADOR DE CLIENTES DESHABILITADO -->
 
                 <input type="hidden" id="cliente-seleccionado-id" value="">
 
@@ -1140,7 +1147,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // venta no cambie se reutiliza la misma clave, así un reenvío nunca crea una venta duplicada.
                     let ventaPendiente = null;
                     let productosGlobal = [];
-                    let clientesGlobal = [];
+                    // let clientesGlobal = [];
 
                     function renderizarDatalistProductos(listaProductos) {
                         const datalist = document.getElementById('lista-sugerencias-productos');
@@ -1161,14 +1168,15 @@ document.addEventListener('DOMContentLoaded', () => {
                             })
                             .catch(err => console.error('Error al recargar productos del POS:', err));
 
-                        const clientes = fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes')
-                            .then(res => res.json())
-                            .then(data => {
-                                if (Array.isArray(data)) clientesGlobal = data;
-                            })
-                            .catch(err => console.error('Error al recargar clientes del POS:', err));
+                        // [CLIENTES DESHABILITADO] El POS ya no descarga el listado de clientes.
+                        // const clientes = fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes')
+                            // .then(res => res.json())
+                            // .then(data => {
+                                // if (Array.isArray(data)) clientesGlobal = data;
+                            // })
+                            // .catch(err => console.error('Error al recargar clientes del POS:', err));
 
-                        return Promise.all([productos, clientes]);
+                        return productos; // [CLIENTES DESHABILITADO] antes: Promise.all([productos, clientes])
                     }
 
                     cargarDatosPOS();
@@ -1179,14 +1187,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         const btnAgregar = document.getElementById('btn-agregar-carrito');
                         const btnProcesar = document.getElementById('btn-procesar-venta');
                         const btnCancelarVenta = document.getElementById('btn-cancelar-venta');
-                        const btnBuscarCliente = document.getElementById('btn-buscar-cliente');
-                        const inputBusquedaCedula = document.getElementById('busqueda-cedula');
-                        const infoClienteContainer = document.getElementById('info-cliente-container');
-                        const textoClienteEncontrado = document.getElementById('texto-cliente-encontrado');
-                        const formNuevoClientePos = document.getElementById('form-nuevo-cliente-pos');
+                        // const btnBuscarCliente = document.getElementById('btn-buscar-cliente');
+                        // const inputBusquedaCedula = document.getElementById('busqueda-cedula');
+                        // const infoClienteContainer = document.getElementById('info-cliente-container');
+                        // const textoClienteEncontrado = document.getElementById('texto-cliente-encontrado');
+                        // const formNuevoClientePos = document.getElementById('form-nuevo-cliente-pos');
                         const clienteSeleccionadoIdInput = document.getElementById('cliente-seleccionado-id');
-                        const btnRegistrarRapido = document.getElementById('btn-registrar-rapido');
-                        const btnCambiarCliente = document.getElementById('btn-cambiar-cliente');
+                        // const btnRegistrarRapido = document.getElementById('btn-registrar-rapido');
+                        // const btnCambiarCliente = document.getElementById('btn-cambiar-cliente');
 
                         const inputBuscarProducto = document.getElementById('input-buscar-producto');
                         const productoSeleccionadoIdInput = document.getElementById('producto-seleccionado-id');
@@ -1232,94 +1240,96 @@ document.addEventListener('DOMContentLoaded', () => {
                             calcularCambio();
                         });
 
-                        btnBuscarCliente.addEventListener('click', () => {
-                            const cedulaBuscada = inputBusquedaCedula.value.trim();
-                            if (!cedulaBuscada) {
-                                alert('Por favor ingrese un número de cédula para buscar.');
-                                return;
-                            }
+                        // [CLIENTES DESHABILITADO] Búsqueda, cambio y registro rápido de clientes en el POS.
+                        // Las ventas se envían sin idCliente y el backend las asigna al cliente genérico "Consumidor Final".
+                        // btnBuscarCliente.addEventListener('click', () => {
+                            // const cedulaBuscada = inputBusquedaCedula.value.trim();
+                            // if (!cedulaBuscada) {
+                                // alert('Por favor ingrese un número de cédula para buscar.');
+                                // return;
+                            // }
 
-                            const clienteEncontrado = clientesGlobal.find(c => c.cedula === cedulaBuscada);
+                            // const clienteEncontrado = clientesGlobal.find(c => c.cedula === cedulaBuscada);
 
-                            if (clienteEncontrado) {
-                                clienteSeleccionadoIdInput.value = clienteEncontrado.id;
-                                textoClienteEncontrado.textContent = `✔ Cliente: ${clienteEncontrado.nombre} (Cédula: ${clienteEncontrado.cedula})`;
-                                infoClienteContainer.style.display = 'block';
-                                formNuevoClientePos.style.display = 'none';
-                                inputBusquedaCedula.disabled = true;
-                                btnBuscarCliente.disabled = true;
-                            } else {
-                                clienteSeleccionadoIdInput.value = '';
-                                infoClienteContainer.style.display = 'none';
-                                formNuevoClientePos.style.display = 'block';
-                                alert('Cliente no encontrado. Puede registrarlo abajo de forma rápida o continuar sin cliente.');
-                            }
-                        });
+                            // if (clienteEncontrado) {
+                                // clienteSeleccionadoIdInput.value = clienteEncontrado.id;
+                                // textoClienteEncontrado.textContent = `✔ Cliente: ${clienteEncontrado.nombre} (Cédula: ${clienteEncontrado.cedula})`;
+                                // infoClienteContainer.style.display = 'block';
+                                // formNuevoClientePos.style.display = 'none';
+                                // inputBusquedaCedula.disabled = true;
+                                // btnBuscarCliente.disabled = true;
+                            // } else {
+                                // clienteSeleccionadoIdInput.value = '';
+                                // infoClienteContainer.style.display = 'none';
+                                // formNuevoClientePos.style.display = 'block';
+                                // alert('Cliente no encontrado. Puede registrarlo abajo de forma rápida o continuar sin cliente.');
+                            // }
+                        // });
 
-                        btnCambiarCliente.addEventListener('click', () => {
-                            clienteSeleccionadoIdInput.value = '';
-                            infoClienteContainer.style.display = 'none';
-                            inputBusquedaCedula.value = '';
-                            inputBusquedaCedula.disabled = false;
-                            btnBuscarCliente.disabled = false;
-                        });
+                        // btnCambiarCliente.addEventListener('click', () => {
+                            // clienteSeleccionadoIdInput.value = '';
+                            // infoClienteContainer.style.display = 'none';
+                            // inputBusquedaCedula.value = '';
+                            // inputBusquedaCedula.disabled = false;
+                            // btnBuscarCliente.disabled = false;
+                        // });
 
-                        btnRegistrarRapido.addEventListener('click', () => {
-                            const nombre = document.getElementById('pos-nuevo-nombre').value.trim();
-                            const cedula = inputBusquedaCedula.value.trim();
-                            const telefono = document.getElementById('pos-nuevo-telefono').value.trim();
-                            const email = document.getElementById('pos-nuevo-email').value.trim();
-                            const direccion = document.getElementById('pos-nuevo-direccion').value.trim();
+                        // btnRegistrarRapido.addEventListener('click', () => {
+                            // const nombre = document.getElementById('pos-nuevo-nombre').value.trim();
+                            // const cedula = inputBusquedaCedula.value.trim();
+                            // const telefono = document.getElementById('pos-nuevo-telefono').value.trim();
+                            // const email = document.getElementById('pos-nuevo-email').value.trim();
+                            // const direccion = document.getElementById('pos-nuevo-direccion').value.trim();
 
-                            if (!nombre || !cedula || !telefono || !direccion) {
-                                alert('Por favor complete todos los campos para el registro del cliente.');
-                                return;
-                            }
+                            // if (!nombre || !cedula || !telefono || !direccion) {
+                                // alert('Por favor complete todos los campos para el registro del cliente.');
+                                // return;
+                            // }
 
-                            const nuevoCliente = { nombre, cedula, telefono, email, direccion };
+                            // const nuevoCliente = { nombre, cedula, telefono, email, direccion };
 
-                            const liberar = bloquearEnvio(btnRegistrarRapido, btnRegistrarRapido, 'Registrando...');
-                            if (!liberar) return;
+                            // const liberar = bloquearEnvio(btnRegistrarRapido, btnRegistrarRapido, 'Registrando...');
+                            // if (!liberar) return;
 
-                            fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(nuevoCliente)
-                            })
-                                .then(async res => ({ ...(await leerRespuesta(res)), status: res.status }))
-                                .then(respuesta => {
-                                    const { ok, status, datos } = respuesta;
-                                    // 409 con "data": la cédula ya estaba registrada; se usa ese cliente
-                                    const yaExistia = status === 409 && datos && datos.data && datos.data.id;
-                                    if (!ok && !yaExistia) {
-                                        throw new Error(mensajeDe(respuesta, 'Error al registrar el cliente.'));
-                                    }
+                            // fetch('https://la-micho-heladeria-backend.onrender.com/api/Clientes', {
+                                // method: 'POST',
+                                // headers: { 'Content-Type': 'application/json' },
+                                // body: JSON.stringify(nuevoCliente)
+                            // })
+                                // .then(async res => ({ ...(await leerRespuesta(res)), status: res.status }))
+                                // .then(respuesta => {
+                                    // const { ok, status, datos } = respuesta;
+                                    // // 409 con "data": la cédula ya estaba registrada; se usa ese cliente
+                                    // const yaExistia = status === 409 && datos && datos.data && datos.data.id;
+                                    // if (!ok && !yaExistia) {
+                                        // throw new Error(mensajeDe(respuesta, 'Error al registrar el cliente.'));
+                                    // }
 
-                                    const cliente = datos && datos.data;
-                                    if (cliente && cliente.id && !clientesGlobal.some(c => c.id === cliente.id)) {
-                                        clientesGlobal.push(cliente);
-                                    }
+                                    // const cliente = datos && datos.data;
+                                    // if (cliente && cliente.id && !clientesGlobal.some(c => c.id === cliente.id)) {
+                                        // clientesGlobal.push(cliente);
+                                    // }
 
-                                    // Limpiar los campos del registro rápido
-                                    ['pos-nuevo-nombre', 'pos-nuevo-telefono', 'pos-nuevo-email', 'pos-nuevo-direccion']
-                                        .forEach(idCampo => { document.getElementById(idCampo).value = ''; });
-                                    formNuevoClientePos.style.display = 'none';
-                                    if (cliente && cliente.id) {
-                                        clienteSeleccionadoIdInput.value = cliente.id;
-                                        textoClienteEncontrado.textContent = `✔ Cliente ${yaExistia || (datos && datos.yaExistia) ? 'Existente' : 'Registrado'} y Seleccionado: ${cliente.nombre} (Cédula: ${cliente.cedula})`;
-                                        infoClienteContainer.style.display = 'block';
-                                        inputBusquedaCedula.disabled = true;
-                                        btnBuscarCliente.disabled = true;
-                                    }
-                                    const yaRegistrado = yaExistia || (datos && datos.yaExistia);
-                                    alert(yaRegistrado ? `${datos.mensaje}\nSe seleccionó ese cliente para la venta.` : '¡Creado con éxito!');
-                                })
-                                .catch(err => {
-                                    console.error('Error:', err);
-                                    alert('No se pudo registrar el cliente: ' + err.message);
-                                })
-                                .finally(liberar);
-                        });
+                                    // // Limpiar los campos del registro rápido
+                                    // ['pos-nuevo-nombre', 'pos-nuevo-telefono', 'pos-nuevo-email', 'pos-nuevo-direccion']
+                                        // .forEach(idCampo => { document.getElementById(idCampo).value = ''; });
+                                    // formNuevoClientePos.style.display = 'none';
+                                    // if (cliente && cliente.id) {
+                                        // clienteSeleccionadoIdInput.value = cliente.id;
+                                        // textoClienteEncontrado.textContent = `✔ Cliente ${yaExistia || (datos && datos.yaExistia) ? 'Existente' : 'Registrado'} y Seleccionado: ${cliente.nombre} (Cédula: ${cliente.cedula})`;
+                                        // infoClienteContainer.style.display = 'block';
+                                        // inputBusquedaCedula.disabled = true;
+                                        // btnBuscarCliente.disabled = true;
+                                    // }
+                                    // const yaRegistrado = yaExistia || (datos && datos.yaExistia);
+                                    // alert(yaRegistrado ? `${datos.mensaje}\nSe seleccionó ese cliente para la venta.` : '¡Creado con éxito!');
+                                // })
+                                // .catch(err => {
+                                    // console.error('Error:', err);
+                                    // alert('No se pudo registrar el cliente: ' + err.message);
+                                // })
+                                // .finally(liberar);
+                        // });
 
                         btnAgregar.addEventListener('click', () => {
                             const prodId = parseInt(productoSeleccionadoIdInput.value);
@@ -1441,11 +1451,12 @@ document.addEventListener('DOMContentLoaded', () => {
                                 actualizarCarritoUI();
 
                                 clienteSeleccionadoIdInput.value = '';
-                                infoClienteContainer.style.display = 'none';
-                                formNuevoClientePos.style.display = 'none';
-                                inputBusquedaCedula.value = '';
-                                inputBusquedaCedula.disabled = false;
-                                btnBuscarCliente.disabled = false;
+                                // [CLIENTES DESHABILITADO] Ya no hay buscador de clientes en el POS:
+                                // infoClienteContainer.style.display = 'none';
+                                // formNuevoClientePos.style.display = 'none';
+                                // inputBusquedaCedula.value = '';
+                                // inputBusquedaCedula.disabled = false;
+                                // btnBuscarCliente.disabled = false;
 
                                 inputBuscarProducto.value = '';
                                 productoSeleccionadoIdInput.value = '';
@@ -1534,11 +1545,12 @@ document.addEventListener('DOMContentLoaded', () => {
                                     inputMontoPago.value = '';
                                     actualizarCarritoUI();
                                     clienteSeleccionadoIdInput.value = '';
-                                    infoClienteContainer.style.display = 'none';
-                                    formNuevoClientePos.style.display = 'none';
-                                    inputBusquedaCedula.value = '';
-                                    inputBusquedaCedula.disabled = false;
-                                    btnBuscarCliente.disabled = false;
+                                    // [CLIENTES DESHABILITADO] Ya no hay buscador de clientes en el POS:
+                                    // infoClienteContainer.style.display = 'none';
+                                    // formNuevoClientePos.style.display = 'none';
+                                    // inputBusquedaCedula.value = '';
+                                    // inputBusquedaCedula.disabled = false;
+                                    // btnBuscarCliente.disabled = false;
 
                                     // Confirmación inmediata: el stock ya quedó aplicado con productosActualizados.
                                     // Antes se esperaba recargar TODOS los productos y clientes antes de avisar
