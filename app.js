@@ -1058,6 +1058,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     sectionTitle.textContent = 'Punto de Venta (POS)';
                     // [MODIFICACIÓN UI/UX]: Rejilla POS adaptada a modo oscuro, contrastes correctos y tarjetas estilizadas
                     contentBody.innerHTML = `
+        <!-- CUENTAS ABIERTAS: mesas/pedidos guardados en el servidor (sobreviven a F5 y se ven desde otras cajas) -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                <h3 style="margin: 0; color: var(--color-texto);">Cuentas Abiertas</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 260px; justify-content: flex-end;">
+                    <input type="text" id="input-etiqueta-cuenta" maxlength="100" placeholder="Ej. Mesa 1" style="flex: 1 1 160px; max-width: 240px; padding: 9px 12px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none; box-sizing: border-box;">
+                    <button type="button" id="btn-nueva-cuenta" style="padding: 9px 16px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Abrir cuenta</button>
+                    <button type="button" id="btn-recargar-cuentas" title="Actualizar cuentas" style="padding: 9px 12px; background: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde); border-radius: 6px; cursor: pointer; font-weight: 600;">↻</button>
+                </div>
+            </div>
+            <div id="lista-cuentas-abiertas" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;">
+                <span style="color: var(--color-texto-suave);">Cargando cuentas...</span>
+            </div>
+        </div>
         <div class="grid-pos">
             <div class="card">
                 <h3 style="color: var(--color-texto);">Seleccionar Productos</h3>
@@ -1071,7 +1085,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input type="number" id="cantidad-producto" value="1" min="1" style="padding: 10px; width: 80px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); text-align: center; outline: none;">
                     <button type="button" id="btn-agregar-carrito" style="padding: 10px 18px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Agregar</button>
                 </div>
-                <h4 style="color: var(--color-texto); margin-top: 20px; margin-bottom: 10px;">Carrito de Compras</h4>
+                <h4 id="titulo-carrito" style="color: var(--color-texto); margin-top: 20px; margin-bottom: 10px;">Carrito de Compras</h4>
                 <div class="tabla-responsive">
                     <table style="width:100%; border-collapse: collapse; text-align: left; color: var(--color-texto);">
                         <thead>
@@ -1149,6 +1163,48 @@ document.addEventListener('DOMContentLoaded', () => {
                     let productosGlobal = [];
                     // let clientesGlobal = [];
 
+                    // ===== CUENTAS ABIERTAS =====
+                    // idCuentaActiva = null → "Venta directa" (carrito local de siempre, POST api/Ventas).
+                    // Con una cuenta seleccionada, el carrito ES la cuenta del servidor: cada cambio se guarda
+                    // al instante y "Generar Pago" la cierra (POST api/cuentas-abiertas/{id}/generar-pago).
+                    // La cuenta seleccionada se recuerda en este navegador para volver a ella tras F5.
+                    const URL_CUENTAS = `${API_BASE}/api/cuentas-abiertas`;
+                    const CLAVE_CUENTA_ACTIVA = 'posCuentaActiva';
+                    let cuentasAbiertas = [];
+                    let idCuentaActiva = (() => {
+                        try {
+                            const id = parseInt(localStorage.getItem(CLAVE_CUENTA_ACTIVA), 10);
+                            return id > 0 ? id : null;
+                        } catch { return null; }
+                    })();
+                    // Pago de cuenta enviado sin confirmación: { huella, clave } (misma idea que ventaPendiente)
+                    let pagoPendiente = null;
+                    // Un cambio de cuenta a la vez: evita que dos clics rápidos en "+" se pisen
+                    let operacionCuentaEnCurso = false;
+
+                    function guardarCuentaActiva(id) {
+                        try {
+                            if (id) localStorage.setItem(CLAVE_CUENTA_ACTIVA, String(id));
+                            else localStorage.removeItem(CLAVE_CUENTA_ACTIVA);
+                        } catch { /* almacenamiento no disponible: solo no se recuerda tras F5 */ }
+                    }
+
+                    function cuentaActiva() {
+                        return idCuentaActiva ? cuentasAbiertas.find(c => c.id === idCuentaActiva) || null : null;
+                    }
+
+                    // Líneas que se muestran en la tabla: las de la cuenta seleccionada o las del carrito local
+                    function itemsVisibles() {
+                        const cuenta = cuentaActiva();
+                        if (!cuenta) return carrito;
+                        return (cuenta.items || []).map(i => ({
+                            idProducto: i.idProducto,
+                            nombre: i.nombre,
+                            precioUnitario: Number(i.precioUnitario) || 0,
+                            cantidad: i.cantidad
+                        }));
+                    }
+
                     function renderizarDatalistProductos(listaProductos) {
                         const datalist = document.getElementById('lista-sugerencias-productos');
                         datalist.innerHTML = '';
@@ -1216,8 +1272,170 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         });
 
+                        const contenedorCuentas = document.getElementById('lista-cuentas-abiertas');
+                        const inputEtiquetaCuenta = document.getElementById('input-etiqueta-cuenta');
+                        const btnNuevaCuenta = document.getElementById('btn-nueva-cuenta');
+                        const btnRecargarCuentas = document.getElementById('btn-recargar-cuentas');
+                        const tituloCarrito = document.getElementById('titulo-carrito');
+
+                        // Textos según el modo (venta directa o cuenta) y botones de selección de cuenta
+                        function actualizarModoUI() {
+                            const cuenta = cuentaActiva();
+                            tituloCarrito.textContent = cuenta ? `Cuenta: ${cuenta.etiqueta}` : 'Carrito de Compras';
+                            if (btnProcesar.dataset.enviando !== 'true') {
+                                btnProcesar.textContent = cuenta ? 'Generar Pago' : 'Procesar Venta';
+                            }
+                            btnCancelarVenta.textContent = cuenta ? 'Volver a venta directa' : 'Cancelar Venta';
+
+                            const chip = (id, texto, activo) => `
+                                <button type="button" class="chip-cuenta" data-id="${id}" style="padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 600;
+                                    border: 1px solid ${activo ? 'var(--color-primario)' : 'var(--color-borde)'};
+                                    background: ${activo ? 'var(--color-primario-boton)' : 'var(--color-fondo)'};
+                                    color: ${activo ? 'var(--color-texto-invertido)' : 'var(--color-texto)'};">${texto}</button>`;
+                            let html = chip('', 'Venta directa', !cuenta);
+                            cuentasAbiertas.forEach(c => {
+                                const unidades = (c.items || []).reduce((acc, i) => acc + i.cantidad, 0);
+                                html += chip(c.id, `${escaparHTML(c.etiqueta)} · ${unidades} u · $${formatearMonto(c.total)}`, cuenta && c.id === cuenta.id);
+                            });
+                            contenedorCuentas.innerHTML = html;
+                        }
+
+                        function seleccionarCuenta(id) {
+                            idCuentaActiva = id || null;
+                            guardarCuentaActiva(idCuentaActiva);
+                            inputMontoPago.value = '';
+                            actualizarModoUI();
+                            actualizarCarritoUI();
+                        }
+
+                        // Reemplaza (o agrega) una cuenta con la versión que devolvió el servidor
+                        function aplicarCuenta(cuenta) {
+                            if (!cuenta || !cuenta.id) return;
+                            const i = cuentasAbiertas.findIndex(c => c.id === cuenta.id);
+                            if (cuenta.estado && cuenta.estado !== 'abierta') {
+                                if (i >= 0) cuentasAbiertas.splice(i, 1);
+                            } else if (i >= 0) {
+                                cuentasAbiertas[i] = cuenta;
+                            } else {
+                                cuentasAbiertas.push(cuenta);
+                            }
+                            actualizarModoUI();
+                            actualizarCarritoUI();
+                        }
+
+                        function cargarCuentas() {
+                            return fetch(URL_CUENTAS)
+                                .then(leerRespuesta)
+                                .then(respuesta => {
+                                    if (!respuesta.ok || !Array.isArray(respuesta.datos)) {
+                                        throw new Error(mensajeDe(respuesta, 'Respuesta inválida'));
+                                    }
+                                    cuentasAbiertas = respuesta.datos;
+                                    // La cuenta recordada ya se cerró (p. ej. desde otra caja): se vuelve a venta directa
+                                    if (idCuentaActiva && !cuentasAbiertas.some(c => c.id === idCuentaActiva)) {
+                                        idCuentaActiva = null;
+                                        guardarCuentaActiva(null);
+                                    }
+                                    actualizarModoUI();
+                                    actualizarCarritoUI();
+                                })
+                                .catch(err => {
+                                    console.error('Error al cargar las cuentas abiertas:', err);
+                                    if (!cuentasAbiertas.length) {
+                                        contenedorCuentas.innerHTML = '<span style="color: var(--color-peligro);">No se pudieron cargar las cuentas abiertas. Pulse ↻ para reintentar.</span>';
+                                    }
+                                });
+                        }
+
+                        // PUT/POST/DELETE sobre la cuenta seleccionada; el servidor responde la cuenta actualizada
+                        async function operarCuenta(ruta, metodo, cuerpo) {
+                            if (operacionCuentaEnCurso) return false;
+                            operacionCuentaEnCurso = true;
+                            try {
+                                const res = await fetch(`${URL_CUENTAS}/${ruta}`, {
+                                    method: metodo,
+                                    headers: cuerpo ? { 'Content-Type': 'application/json' } : {},
+                                    body: cuerpo ? JSON.stringify(cuerpo) : undefined
+                                });
+                                const respuesta = await leerRespuesta(res);
+                                if (!respuesta.ok) {
+                                    alert(mensajeDe(respuesta, 'No se pudo actualizar la cuenta.'));
+                                    if (res.status === 409) cargarCuentas(); // la cuenta se cerró en otra caja
+                                    return false;
+                                }
+                                aplicarCuenta(respuesta.datos);
+                                return true;
+                            } catch (err) {
+                                console.error('Error al actualizar la cuenta:', err);
+                                alert('No se pudo contactar al servidor. Revise la cuenta antes de reintentar.');
+                                cargarCuentas();
+                                return false;
+                            } finally {
+                                operacionCuentaEnCurso = false;
+                            }
+                        }
+
+                        contenedorCuentas.addEventListener('click', (e) => {
+                            const boton = e.target.closest('.chip-cuenta');
+                            if (!boton || btnProcesar.dataset.enviando === 'true') return;
+                            seleccionarCuenta(parseInt(boton.dataset.id, 10) || null);
+                        });
+
+                        function crearCuenta() {
+                            const etiqueta = inputEtiquetaCuenta.value.trim();
+                            if (!etiqueta) {
+                                alert('Escriba un nombre para la cuenta (ej. "Mesa 1").');
+                                inputEtiquetaCuenta.focus();
+                                return;
+                            }
+                            const liberar = bloquearEnvio(btnNuevaCuenta, btnNuevaCuenta, 'Abriendo...');
+                            if (!liberar) return;
+
+                            fetch(URL_CUENTAS, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ etiqueta, idUsuario: usuarioActual.idUsuario ?? null })
+                            })
+                                .then(leerRespuesta)
+                                .then(respuesta => {
+                                    if (!respuesta.ok) {
+                                        alert(mensajeDe(respuesta, 'No se pudo abrir la cuenta.'));
+                                        return;
+                                    }
+                                    inputEtiquetaCuenta.value = '';
+                                    cuentasAbiertas.push(respuesta.datos);
+                                    seleccionarCuenta(respuesta.datos.id);
+                                })
+                                .catch(err => {
+                                    console.error('Error al abrir la cuenta:', err);
+                                    alert('No se pudo contactar al servidor. Pulse ↻ para ver si la cuenta se creó antes de reintentar.');
+                                })
+                                .finally(liberar);
+                        }
+
+                        btnNuevaCuenta.addEventListener('click', crearCuenta);
+                        inputEtiquetaCuenta.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                crearCuenta();
+                            }
+                        });
+                        btnRecargarCuentas.addEventListener('click', () => cargarCuentas());
+
+                        // "Tiempo real": cada 20 s se refrescan las cuentas (cambios hechos desde otra caja).
+                        // Se detiene al cambiar de sección.
+                        const intervaloCuentas = setInterval(() => {
+                            if (miRender !== contadorRender || !document.body.contains(contenedorCuentas)) {
+                                clearInterval(intervaloCuentas);
+                                return;
+                            }
+                            if (!operacionCuentaEnCurso && btnProcesar.dataset.enviando !== 'true' && document.visibilityState === 'visible') {
+                                cargarCuentas();
+                            }
+                        }, 20000);
+
                         function calcularCambio() {
-                            const totalGeneral = carrito.reduce((acc, item) => acc + (item.precioUnitario * item.cantidad), 0);
+                            const totalGeneral = itemsVisibles().reduce((acc, item) => acc + (item.precioUnitario * item.cantidad), 0);
                             const montoPagado = desformatearMonto(inputMontoPago.value);
                             const cambio = montoPagado - totalGeneral;
                             spanCambio.textContent = cambio >= 0 ? formatearMonto(cambio) : '0';
@@ -1339,7 +1557,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 alert('Por favor seleccione o escriba un producto válido de la lista.');
                                 return;
                             }
-                            if (cantidad <= 0) {
+                            if (isNaN(cantidad) || cantidad <= 0) {
                                 alert('La cantidad debe ser mayor a 0.');
                                 return;
                             }
@@ -1349,6 +1567,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
                             if (productoInfo.stock < cantidad) {
                                 alert(`Stock insuficiente. Stock disponible: ${productoInfo.stock}`);
+                                return;
+                            }
+
+                            // Cuenta seleccionada: se guarda en el servidor (suma si el producto ya estaba)
+                            if (cuentaActiva()) {
+                                operarCuenta(`${idCuentaActiva}/items`, 'POST', { idProducto: prodId, cantidad }).then(ok => {
+                                    if (!ok) return;
+                                    document.getElementById('cantidad-producto').value = '1';
+                                    inputBuscarProducto.value = '';
+                                    productoSeleccionadoIdInput.value = '';
+                                });
                                 return;
                             }
 
@@ -1378,69 +1607,112 @@ document.addEventListener('DOMContentLoaded', () => {
                         function actualizarCarritoUI() {
                             const tbody = document.getElementById('carrito-body');
                             tbody.innerHTML = '';
+                            const cuenta = cuentaActiva();
+                            const items = itemsVisibles();
 
-                            if (carrito.length === 0) {
-                                tbody.innerHTML = '<tr><td colspan="5" style="padding: 15px; text-align: center; color: var(--color-texto-suave);">No hay productos en el carrito.</td></tr>';
+                            if (items.length === 0) {
+                                const vacio = cuenta
+                                    ? `La cuenta "${escaparHTML(cuenta.etiqueta)}" no tiene productos.`
+                                    : 'No hay productos en el carrito.';
+                                tbody.innerHTML = `<tr><td colspan="5" style="padding: 15px; text-align: center; color: var(--color-texto-suave);">${vacio}</td></tr>`;
                                 spanTotal.textContent = '0';
                                 spanCambio.textContent = '0';
                                 return;
                             }
 
+                            const estiloBotonCantidad = 'width: 24px; height: 26px; padding: 0; background: var(--color-secundario); color: var(--color-texto); border: 1px solid var(--color-borde); border-radius: 6px; cursor: pointer; font-weight: 700;';
                             let totalGeneral = 0;
-                            carrito.forEach((item, index) => {
+                            let filas = '';
+                            items.forEach(item => {
                                 const subtotal = item.precioUnitario * item.cantidad;
                                 totalGeneral += subtotal;
-                                tbody.innerHTML += `
+                                filas += `
                     <tr style="border-bottom: 1px solid var(--color-borde);">
                         <td style="padding: 10px;">${escaparHTML(item.nombre)}</td>
                         <td style="padding: 10px; color: var(--color-exito);">$${formatearMonto(item.precioUnitario)}</td>
-                        <td style="padding: 10px; text-align: center;">
-                            <input type="number" class="input-cambiar-cantidad" data-index="${index}" value="${item.cantidad}" min="1" style="width: 60px; padding: 4px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 4px; color: var(--color-texto); text-align: center; outline: none;">
+                        <td style="padding: 6px 4px; text-align: center; white-space: nowrap;">
+                            <button type="button" class="btn-cantidad-delta" data-id="${item.idProducto}" data-delta="-1" title="Quitar una unidad" style="${estiloBotonCantidad}">−</button>
+                            <input type="number" class="input-cambiar-cantidad" data-id="${item.idProducto}" value="${item.cantidad}" min="1" style="width: 42px; padding: 4px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 4px; color: var(--color-texto); text-align: center; outline: none;">
+                            <button type="button" class="btn-cantidad-delta" data-id="${item.idProducto}" data-delta="1" title="Agregar una unidad" style="${estiloBotonCantidad}">+</button>
                         </td>
                         <td style="padding: 10px; color: var(--color-primario-texto);">$${formatearMonto(subtotal)}</td>
                         <td style="padding: 10px; text-align: center;">
-                            <button type="button" class="btn-eliminar-item" data-index="${index}" style="padding: 5px 10px; background-color: var(--color-peligro); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Quitar</button>
+                            <button type="button" class="btn-eliminar-item" data-id="${item.idProducto}" style="padding: 5px 10px; background-color: var(--color-peligro); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Quitar</button>
                         </td>
                     </tr>
                 `;
                             });
+                            tbody.innerHTML = filas;
 
                             spanTotal.textContent = formatearMonto(totalGeneral);
                             calcularCambio();
 
-                            document.querySelectorAll('.input-cambiar-cantidad').forEach(input => {
+                            // Fija la cantidad de un producto (0 = quitarlo). En cuenta: PUT al servidor.
+                            function fijarCantidad(idProducto, nuevaCantidad) {
+                                if (cuentaActiva()) {
+                                    if (nuevaCantidad <= 0) return operarCuenta(`${idCuentaActiva}/items/${idProducto}`, 'DELETE');
+                                    return operarCuenta(`${idCuentaActiva}/items/${idProducto}`, 'PUT', { cantidad: nuevaCantidad });
+                                }
+                                const linea = carrito.find(i => i.idProducto === idProducto);
+                                if (!linea) return;
+                                if (nuevaCantidad <= 0) carrito = carrito.filter(i => i.idProducto !== idProducto);
+                                else linea.cantidad = nuevaCantidad;
+                                actualizarCarritoUI();
+                            }
+
+                            tbody.querySelectorAll('.input-cambiar-cantidad').forEach(input => {
                                 input.addEventListener('change', (e) => {
-                                    const index = e.target.getAttribute('data-index');
-                                    const nuevaCantidad = parseInt(e.target.value);
-                                    const productoInfo = productosGlobal.find(p => p.id === carrito[index].idProducto);
+                                    const idProducto = parseInt(e.target.dataset.id, 10);
+                                    const actual = items.find(i => i.idProducto === idProducto);
+                                    const nuevaCantidad = parseInt(e.target.value, 10);
+                                    const productoInfo = productosGlobal.find(p => p.id === idProducto);
 
                                     if (nuevaCantidad <= 0 || isNaN(nuevaCantidad)) {
-                                        alert('La cantidad debe ser al menos 1.');
-                                        e.target.value = carrito[index].cantidad;
+                                        alert('La cantidad debe ser al menos 1. Use "Quitar" para sacar el producto.');
+                                        e.target.value = actual ? actual.cantidad : 1;
                                         return;
                                     }
-
                                     if (productoInfo && productoInfo.stock < nuevaCantidad) {
                                         alert(`Stock insuficiente. Stock disponible: ${productoInfo.stock}`);
-                                        e.target.value = carrito[index].cantidad;
+                                        e.target.value = actual ? actual.cantidad : 1;
                                         return;
                                     }
-
-                                    carrito[index].cantidad = nuevaCantidad;
-                                    actualizarCarritoUI();
+                                    fijarCantidad(idProducto, nuevaCantidad);
                                 });
                             });
 
-                            document.querySelectorAll('.btn-eliminar-item').forEach(btn => {
-                                btn.addEventListener('click', (e) => {
-                                    const index = e.target.getAttribute('data-index');
-                                    carrito.splice(index, 1);
-                                    actualizarCarritoUI();
+                            tbody.querySelectorAll('.btn-cantidad-delta').forEach(btn => {
+                                btn.addEventListener('click', () => {
+                                    const idProducto = parseInt(btn.dataset.id, 10);
+                                    const delta = parseInt(btn.dataset.delta, 10);
+                                    const actual = items.find(i => i.idProducto === idProducto);
+                                    if (!actual) return;
+                                    const productoInfo = productosGlobal.find(p => p.id === idProducto);
+                                    if (delta > 0 && productoInfo && productoInfo.stock < actual.cantidad + delta) {
+                                        alert(`Stock insuficiente. Stock disponible: ${productoInfo.stock}`);
+                                        return;
+                                    }
+                                    if (cuentaActiva()) {
+                                        // +1 / -1 en el servidor; si llega a 0 la línea se elimina allá
+                                        operarCuenta(`${idCuentaActiva}/items/${idProducto}`, 'PUT', { delta });
+                                    } else {
+                                        fijarCantidad(idProducto, actual.cantidad + delta);
+                                    }
                                 });
+                            });
+
+                            tbody.querySelectorAll('.btn-eliminar-item').forEach(btn => {
+                                btn.addEventListener('click', () => fijarCantidad(parseInt(btn.dataset.id, 10), 0));
                             });
                         }
 
                         btnCancelarVenta.addEventListener('click', () => {
+                            // En una cuenta: solo se deja de mostrar; la cuenta sigue abierta en el servidor
+                            if (cuentaActiva()) {
+                                if (btnProcesar.dataset.enviando === 'true') return;
+                                seleccionarCuenta(null);
+                                return;
+                            }
                             if (carrito.length === 0 && !clienteSeleccionadoIdInput.value) {
                                 alert('No hay una venta en proceso para cancelar.');
                                 return;
@@ -1471,6 +1743,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         btnProcesar.addEventListener('click', () => {
                             // Un pago en curso ignora cualquier clic adicional (antes de cualquier otra validación)
                             if (btnProcesar.dataset.enviando === 'true') return;
+
+                            // Cuenta abierta seleccionada: "Generar Pago" la cierra y crea la venta en el servidor
+                            if (cuentaActiva()) {
+                                generarPagoCuenta();
+                                return;
+                            }
 
                             const clienteIdRaw = clienteSeleccionadoIdInput.value.trim();
                             const clienteId = clienteIdRaw ? parseInt(clienteIdRaw) : null;
@@ -1567,6 +1845,89 @@ document.addEventListener('DOMContentLoaded', () => {
                                 })
                                 .finally(liberarPago);
                         });
+
+                        // Cierre de la cuenta seleccionada: venta definitiva + descuento de stock en una transacción
+                        function generarPagoCuenta() {
+                            const cuenta = cuentaActiva();
+                            if (!cuenta) return;
+                            if (!cuenta.items || cuenta.items.length === 0) {
+                                alert('La cuenta no tiene productos para cobrar.');
+                                return;
+                            }
+
+                            const totalCuenta = Number(cuenta.total) || 0;
+                            const montoPagado = desformatearMonto(inputMontoPago.value);
+                            const metodoSeleccionado = selectMetodoPago.value;
+                            if (montoPagado < totalCuenta) {
+                                alert('El monto pagado es menor al total de la cuenta.');
+                                return;
+                            }
+                            const cambio = montoPagado - totalCuenta;
+
+                            // Misma clave mientras sea el mismo cobro (cuenta + método): un reintento tras un fallo
+                            // de red devuelve la venta ya creada en lugar de cobrar dos veces.
+                            const huella = `${cuenta.id}|${metodoSeleccionado}`;
+                            if (!pagoPendiente || pagoPendiente.huella !== huella) {
+                                pagoPendiente = { huella, clave: generarUUID() };
+                            }
+
+                            const liberarPago = bloquearEnvio(btnProcesar, btnProcesar, 'Generando pago...');
+                            if (!liberarPago) return;
+
+                            fetchConReintentos(`${URL_CUENTAS}/${cuenta.id}/generar-pago`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-Idempotency-Key': pagoPendiente.clave
+                                },
+                                body: JSON.stringify({ metodoPago: metodoSeleccionado, claveIdempotencia: pagoPendiente.clave })
+                            })
+                                .then(async res => ({ ...(await leerRespuesta(res)), status: res.status, repetida: res.headers.get('Idempotent-Replayed') === 'true' }))
+                                .then(respuesta => {
+                                    const { ok, status, datos, repetida } = respuesta;
+                                    if (!ok) {
+                                        if (status === 422) pagoPendiente = null;
+                                        alert('Error al generar el pago: ' + mensajeDe(respuesta));
+                                        if (status === 409 || status === 404) cargarCuentas();
+                                        return;
+                                    }
+
+                                    pagoPendiente = null;
+                                    if (datos && Array.isArray(datos.productosActualizados)) {
+                                        datos.productosActualizados.forEach(({ id, stock }) => {
+                                            const prod = productosGlobal.find(p => p.id === id);
+                                            if (prod) prod.stock = stock;
+                                        });
+                                        renderizarDatalistProductos(productosGlobal);
+                                    }
+
+                                    // La cuenta quedó cerrada: sale de la lista y se vuelve a venta directa
+                                    cuentasAbiertas = cuentasAbiertas.filter(c => c.id !== cuenta.id);
+                                    liberarPago();
+                                    seleccionarCuenta(null);
+
+                                    const venta = datos && datos.data;
+                                    const lineas = venta && Array.isArray(venta.detalleVenta)
+                                        ? venta.detalleVenta.map(d => `  ${d.cantidad} x ${(d.idProductoNavigation && d.idProductoNavigation.nombre) || 'Producto ' + d.idProducto} = $${formatearMonto(d.precioUnitario * d.cantidad)}`).join('\n')
+                                        : '';
+                                    const avisoRepetida = repetida ? '\n(Este pago ya se había registrado: no se duplicó.)' : '';
+                                    alert(`¡Pago generado con éxito!\nCuenta: ${cuenta.etiqueta}\nFactura #${venta ? venta.id : '-'}\n${lineas}\nTotal: $${formatearMonto(venta ? venta.valorTotal : totalCuenta)}\nMétodo: ${metodoSeleccionado}\nCambio a devolver: $${formatearMonto(cambio)}${avisoRepetida}`);
+                                    cargarDatosPOS();
+                                    cargarCuentas();
+                                })
+                                .catch(error => {
+                                    console.error('Error en generar pago:', error);
+                                    alert('No se pudo confirmar el pago por un problema de conexión.\nPulse "Generar Pago" de nuevo sin cambiar el método: se reenviará con la misma clave y, si ya se había guardado, no se duplicará.');
+                                })
+                                .finally(() => {
+                                    liberarPago();
+                                    actualizarModoUI();
+                                });
+                        }
+
+                        // Cuentas guardadas en el servidor: tras F5 se recupera la lista y la cuenta que estaba seleccionada
+                        actualizarModoUI();
+                        cargarCuentas();
                     }, 100);
                     break;
 
