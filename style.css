@@ -251,6 +251,89 @@ html {
 .tabla-responsive table {
     min-width: 640px;
 }
+/* ---------- Mesas del POS: un cuadro por mesa abierta ---------- */
+.tablero-mesas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+.tablero-mesas > span {
+    grid-column: 1 / -1;
+}
+.tarjeta-mesa {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px;
+    min-height: 110px;
+    text-align: left;
+    background: var(--color-primario-suave);
+    border: 2px solid var(--color-primario);
+    border-radius: 10px;
+    color: var(--color-texto);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.tarjeta-mesa:hover,
+.tarjeta-mesa:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-boton);
+    outline: none;
+}
+.tarjeta-mesa-numero {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primario-texto);
+}
+.tarjeta-mesa-nombre {
+    font-size: 0.9rem;
+    color: var(--color-texto);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tarjeta-mesa-detalle {
+    font-size: 0.8rem;
+    color: var(--color-texto-suave);
+    margin-top: auto;
+}
+.tarjeta-mesa-total {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-texto);
+}
+
+/* Apartado de la mesa (pedido + pago) sobre la pantalla */
+.modal-mesa {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+    background: rgba(0, 0, 0, 0.45);
+    overflow-y: auto;
+}
+.modal-mesa-caja {
+    width: 100%;
+    max-width: 760px;
+    margin: auto 0;
+    box-sizing: border-box;
+}
+@media (max-width: 600px) {
+    .modal-mesa {
+        padding: 0;
+    }
+    .modal-mesa-caja {
+        min-height: 100%;
+        border-radius: 0;
+        margin: 0;
+    }
+}
+
 /* Comanda del POS: cabe completa en la tarjeta de escritorio; en pantallas angostas se desplaza */
 .tabla-responsive table.tabla-carrito {
     min-width: 500px;
