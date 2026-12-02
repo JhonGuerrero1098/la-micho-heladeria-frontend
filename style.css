@@ -251,6 +251,10 @@ html {
 .tabla-responsive table {
     min-width: 640px;
 }
+/* Comanda del POS: cabe completa en la tarjeta de escritorio; en pantallas angostas se desplaza */
+.tabla-responsive table.tabla-carrito {
+    min-width: 500px;
+}
 .tabla-responsive th {
     white-space: nowrap;
 }

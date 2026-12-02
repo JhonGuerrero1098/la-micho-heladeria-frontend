@@ -1061,10 +1061,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- CUENTAS ABIERTAS: mesas/pedidos guardados en el servidor (sobreviven a F5 y se ven desde otras cajas) -->
         <div class="card" style="margin-bottom: 20px;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
-                <h3 style="margin: 0; color: var(--color-texto);">Cuentas Abiertas</h3>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 260px; justify-content: flex-end;">
-                    <input type="text" id="input-etiqueta-cuenta" maxlength="100" placeholder="Ej. Mesa 1" style="flex: 1 1 160px; max-width: 240px; padding: 9px 12px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none; box-sizing: border-box;">
-                    <button type="button" id="btn-nueva-cuenta" style="padding: 9px 16px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Abrir cuenta</button>
+                <h3 style="margin: 0; color: var(--color-texto);">Mesas / Cuentas Abiertas</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 300px; justify-content: flex-end;">
+                    <!-- # de mesa (opcional) + nombre: se guarda como "Mesa 3 - Familia Gómez". Sin número: etiqueta libre ("Domicilio Juan"). -->
+                    <input type="number" id="input-numero-mesa" min="1" max="999" inputmode="numeric" placeholder="# Mesa" title="Número de mesa (opcional)" style="flex: 0 0 90px; width: 90px; padding: 9px 10px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none; box-sizing: border-box;">
+                    <input type="text" id="input-etiqueta-cuenta" maxlength="60" placeholder="Nombre (ej. Familia Gómez)" style="flex: 1 1 160px; max-width: 240px; padding: 9px 12px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 6px; color: var(--color-texto); outline: none; box-sizing: border-box;">
+                    <button type="button" id="btn-nueva-cuenta" style="padding: 9px 16px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Abrir mesa</button>
                     <button type="button" id="btn-recargar-cuentas" title="Actualizar cuentas" style="padding: 9px 12px; background: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde); border-radius: 6px; cursor: pointer; font-weight: 600;">↻</button>
                 </div>
             </div>
@@ -1087,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <h4 id="titulo-carrito" style="color: var(--color-texto); margin-top: 20px; margin-bottom: 10px;">Carrito de Compras</h4>
                 <div class="tabla-responsive">
-                    <table style="width:100%; border-collapse: collapse; text-align: left; color: var(--color-texto);">
+                    <table class="tabla-carrito" style="width:100%; border-collapse: collapse; text-align: left; color: var(--color-texto);">
                         <thead>
                             <tr style="background-color: var(--color-secundario); color: var(--color-texto); border-bottom: 2px solid var(--color-primario);">
                                 <th style="padding: 10px;">Producto</th>
@@ -1209,8 +1211,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         const datalist = document.getElementById('lista-sugerencias-productos');
                         datalist.innerHTML = '';
                         listaProductos.forEach(p => {
-                            datalist.innerHTML += `<option value="${escaparHTML(`${p.nombre} - $${p.precio} (Stock: ${p.stock})`)}">`;
+                            datalist.innerHTML += `<option value="${escaparHTML(textoOpcionProducto(p))}">`;
                         });
+                    }
+
+                    // Texto de cada sugerencia del buscador, con precio en formato de miles ($8.000)
+                    function textoOpcionProducto(p) {
+                        return `${p.nombre} - $${formatearMonto(p.precio)} (Stock: ${p.stock})`;
                     }
 
                     function cargarDatosPOS() {
@@ -1261,9 +1268,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         inputBuscarProducto.addEventListener('input', () => {
                             const valorEscrito = inputBuscarProducto.value.trim();
-                            const productoEncontrado = productosGlobal.find(p =>
-                                valorEscrito.includes(p.nombre) || p.nombre.toLowerCase() === valorEscrito.toLowerCase()
-                            );
+                            const escritoMinuscula = valorEscrito.toLowerCase();
+                            // 1) sugerencia elegida tal cual, 2) nombre exacto, 3) el nombre MÁS LARGO contenido en
+                            // el texto (así "Cono doble - $9.000" no selecciona "Cono" por coincidencia parcial)
+                            const productoEncontrado =
+                                productosGlobal.find(p => textoOpcionProducto(p) === valorEscrito) ||
+                                productosGlobal.find(p => p.nombre.toLowerCase() === escritoMinuscula) ||
+                                productosGlobal
+                                    .filter(p => p.nombre && valorEscrito.startsWith(p.nombre + ' - $'))
+                                    .sort((a, b) => b.nombre.length - a.nombre.length)[0];
 
                             if (productoEncontrado) {
                                 productoSeleccionadoIdInput.value = productoEncontrado.id;
@@ -1274,6 +1287,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         const contenedorCuentas = document.getElementById('lista-cuentas-abiertas');
                         const inputEtiquetaCuenta = document.getElementById('input-etiqueta-cuenta');
+                        const inputNumeroMesa = document.getElementById('input-numero-mesa');
                         const btnNuevaCuenta = document.getElementById('btn-nueva-cuenta');
                         const btnRecargarCuentas = document.getElementById('btn-recargar-cuentas');
                         const tituloCarrito = document.getElementById('titulo-carrito');
@@ -1382,19 +1396,32 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
 
                         function crearCuenta() {
-                            const etiqueta = inputEtiquetaCuenta.value.trim();
-                            if (!etiqueta) {
-                                alert('Escriba un nombre para la cuenta (ej. "Mesa 1").');
-                                inputEtiquetaCuenta.focus();
+                            const nombre = inputEtiquetaCuenta.value.trim();
+                            const textoMesa = inputNumeroMesa.value.trim();
+                            const numeroMesa = textoMesa ? parseInt(textoMesa, 10) : null;
+                            if (textoMesa && !(numeroMesa > 0)) {
+                                alert('El número de mesa debe ser mayor que 0.');
+                                inputNumeroMesa.focus();
                                 return;
                             }
+                            if (!numeroMesa && !nombre) {
+                                alert('Escriba el número de mesa y/o un nombre (ej. Mesa 3 - Familia Gómez).');
+                                inputNumeroMesa.focus();
+                                return;
+                            }
+                            // Con número: el servidor arma "Mesa N - Nombre" y no deja abrir dos veces la misma mesa
+                            const cuerpo = numeroMesa
+                                ? { numeroMesa, nombre: nombre || null }
+                                : { etiqueta: nombre };
+                            cuerpo.idUsuario = usuarioActual.idUsuario ?? null;
+
                             const liberar = bloquearEnvio(btnNuevaCuenta, btnNuevaCuenta, 'Abriendo...');
                             if (!liberar) return;
 
                             fetch(URL_CUENTAS, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ etiqueta, idUsuario: usuarioActual.idUsuario ?? null })
+                                body: JSON.stringify(cuerpo)
                             })
                                 .then(leerRespuesta)
                                 .then(respuesta => {
@@ -1403,6 +1430,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         return;
                                     }
                                     inputEtiquetaCuenta.value = '';
+                                    inputNumeroMesa.value = '';
                                     cuentasAbiertas.push(respuesta.datos);
                                     seleccionarCuenta(respuesta.datos.id);
                                 })
@@ -1414,12 +1442,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
 
                         btnNuevaCuenta.addEventListener('click', crearCuenta);
-                        inputEtiquetaCuenta.addEventListener('keydown', (e) => {
+                        [inputNumeroMesa, inputEtiquetaCuenta].forEach(campo => campo.addEventListener('keydown', (e) => {
                             if (e.key === 'Enter') {
                                 e.preventDefault();
                                 crearCuenta();
                             }
-                        });
+                        }));
                         btnRecargarCuentas.addEventListener('click', () => cargarCuentas());
 
                         // "Tiempo real": cada 20 s se refrescan las cuentas (cambios hechos desde otra caja).
@@ -1434,9 +1462,21 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         }, 20000);
 
+                        // Monto recibido. Con Transferencia o Datáfono el pago es exacto: si el campo está vacío
+                        // se toma el total (no hay vueltos). En Efectivo siempre hay que escribirlo.
+                        function montoRecibido(total) {
+                            if (selectMetodoPago.value !== 'Efectivo' && inputMontoPago.value.trim() === '') return total;
+                            return desformatearMonto(inputMontoPago.value);
+                        }
+
+                        selectMetodoPago.addEventListener('change', () => {
+                            inputMontoPago.placeholder = selectMetodoPago.value === 'Efectivo' ? '0' : 'Vacío = pago exacto';
+                            calcularCambio();
+                        });
+
                         function calcularCambio() {
                             const totalGeneral = itemsVisibles().reduce((acc, item) => acc + (item.precioUnitario * item.cantidad), 0);
-                            const montoPagado = desformatearMonto(inputMontoPago.value);
+                            const montoPagado = montoRecibido(totalGeneral);
                             const cambio = montoPagado - totalGeneral;
                             spanCambio.textContent = cambio >= 0 ? formatearMonto(cambio) : '0';
                         }
@@ -1759,7 +1799,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
 
                             const totalGeneral = carrito.reduce((acc, item) => acc + (item.precioUnitario * item.cantidad), 0);
-                            const montoPagado = desformatearMonto(inputMontoPago.value);
+                            const montoPagado = montoRecibido(totalGeneral);
                             const metodoSeleccionado = selectMetodoPago.value;
 
                             if (montoPagado < totalGeneral) {
@@ -1856,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
 
                             const totalCuenta = Number(cuenta.total) || 0;
-                            const montoPagado = desformatearMonto(inputMontoPago.value);
+                            const montoPagado = montoRecibido(totalCuenta);
                             const metodoSeleccionado = selectMetodoPago.value;
                             if (montoPagado < totalCuenta) {
                                 alert('El monto pagado es menor al total de la cuenta.');
