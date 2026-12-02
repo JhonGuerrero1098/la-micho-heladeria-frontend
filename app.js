@@ -1210,6 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
 
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+                    <button type="button" id="btn-cancelar-mesa" title="Solo para mesas abiertas por error (sin productos)" style="display: none; flex: 1 1 160px; padding: 12px; background-color: var(--color-superficie); color: var(--color-peligro); border: 1px solid var(--color-peligro); border-radius: 6px; font-weight: 600; cursor: pointer;">Cancelar mesa</button>
                     <button type="button" id="btn-listo-mesa" style="flex: 1 1 160px; padding: 12px; background-color: var(--color-superficie); color: var(--color-texto); border: 1px solid var(--color-borde-fuerte); border-radius: 6px; font-weight: 600; cursor: pointer;">Listo (guardar y cerrar)</button>
                     <button type="button" id="btn-pagar-mesa" style="flex: 1 1 160px; padding: 12px; background: var(--color-primario-boton); color: var(--color-texto-invertido); border: none; border-radius: 6px; font-weight: 600; cursor: pointer; box-shadow: var(--sombra-boton);">Generar Pago</button>
                 </div>
@@ -1368,6 +1369,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const btnPagarMesa = document.getElementById('btn-pagar-mesa');
                         const btnListoMesa = document.getElementById('btn-listo-mesa');
                         const btnCerrarModalMesa = document.getElementById('btn-cerrar-modal-mesa');
+                        const btnCancelarMesa = document.getElementById('btn-cancelar-mesa');
 
                         const mesaEnPantalla = () =>
                             idMesaEnPantalla ? cuentasAbiertas.find(c => c.id === idMesaEnPantalla) || null : null;
@@ -1427,6 +1429,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     </tr>`).join('');
                             }
                             spanTotalMesa.textContent = formatearMonto(mesa.total);
+                            // "Cancelar mesa" solo para mesas vacías (abiertas por error); con productos se cobra
+                            btnCancelarMesa.style.display = items.length ? 'none' : '';
+                            btnPagarMesa.style.display = items.length ? '' : 'none';
                             calcularCambioMesa();
                         }
 
@@ -1805,6 +1810,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
 
                         btnPagarMesa.addEventListener('click', generarPagoMesa);
+
+                        // Mesa abierta por error: se cancela (queda "cancelada" en la BD, sin venta)
+                        btnCancelarMesa.addEventListener('click', () => {
+                            const mesa = mesaEnPantalla();
+                            if (!mesa || btnCancelarMesa.dataset.enviando === 'true') return;
+                            if ((mesa.items || []).length) {
+                                alert('La mesa tiene productos: quítelos antes de cancelarla o genere el pago.');
+                                return;
+                            }
+                            if (!confirm(`¿Cancelar ${tituloDeMesa(mesa)}${nombreDeMesa(mesa.etiqueta) ? ' - ' + nombreDeMesa(mesa.etiqueta) : ''}? No se registrará ninguna venta.`)) return;
+
+                            const liberar = bloquearEnvio(btnCancelarMesa, btnCancelarMesa, 'Cancelando...');
+                            if (!liberar) return;
+                            operarCuenta(`${mesa.id}/cancelar`, 'POST').then(ok => {
+                                liberar();
+                                // aplicarCuenta ya la sacó del tablero (estado "cancelada"); se cierra el apartado
+                                if (ok) cerrarApartado();
+                            });
+                        });
 
                         // Cada 20 s se refrescan los cuadros (mesas abiertas o cobradas desde otra caja).
                         // Con el apartado abierto no se refresca para no pisar lo que se está digitando.
